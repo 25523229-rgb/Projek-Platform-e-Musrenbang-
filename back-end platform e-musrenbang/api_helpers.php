@@ -25,5 +25,27 @@
     set_exception_handler(function (Throwable $e): void {
         error_log($e->getMessage());
         kirim_json(["error" => "Terjadi galat di server"], 500);
-    })
+    });
+
+    function peran_dari_token(array $env): string {
+        $header = $_SERVER["HTTP_AUTHORIZATION"] ?? "";
+        if (!preg_match('/^Bearer (\S+)$/', $header, $cocok)) {
+            header ("WWW-Authenticate: Bearer");
+            kirim_json(["error" => "Token tidak ada"], 401);
+        }
+
+        $daftar = [
+            "admin" => "API_TOKEN_ADMIN",
+            "baca" => "API_TOKEN_BACA",
+        ];
+
+        foreach ($daftar as $peran => $kunci) {
+            $token = $env[$kunci] ?? "";
+            if ($token !== "" && hash_equals($token, $cocok[1])) {
+                return $peran;
+            }
+        }
+        header ("WWW-Authenticate: Bearer");
+        kirim_json(["error" => "Token tidak valid"], 401);
+    }
 ?>
