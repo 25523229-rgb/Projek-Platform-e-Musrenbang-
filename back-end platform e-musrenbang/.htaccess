@@ -1,0 +1,5 @@
+<Files ".env">
+    Require all denied
+</Files>
+# Meneruskan header Authorization ke PHP
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
